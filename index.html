@@ -170,7 +170,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
       <thead><tr><th>種類</th><th>ペース</th><th>時速</th></tr></thead>
       <tbody id="zonesBody"></tbody>
     </table>
-    <div class="note">E・M・T・Iは生理学的強度比から算出した目安です。気温、疲労、傾斜、トレッドミル個体差を考慮してください。</div>
+    <div class="note">E・M・T・Iは生理学的強度比から算出した目安です。流しは20〜30秒、リラックスしたフォームで徐々に加速し、全力にはしない前提の参考速度帯です。気温、疲労、傾斜、トレッドミル個体差を考慮してください。</div>
   </div>
 </section>
 
@@ -245,10 +245,19 @@ function updateZones(){
     ["E（イージー）",.59,.74],["M（マラソン）",.75,.84],
     ["T（閾値）",.88,.90],["I（インターバル）",.95,1.00]
   ];
-  $("zonesBody").innerHTML=zones.map(([name,lo,hi])=>{
+  const standardRows=zones.map(([name,lo,hi])=>{
     const slow=paceAtFraction(v,lo), fast=paceAtFraction(v,hi);
     return `<tr><td><strong>${name}</strong></td><td>${paceText(fast)}–${paceText(slow)}/km</td><td>${speedFromPace(slow).toFixed(1)}–${speedFromPace(fast).toFixed(1)}</td></tr>`;
-  }).join("");
+  });
+  // 流しは固定ペースではなく、20〜30秒をフォーム良く走るための参考速度帯。
+  // VDOT相当のvVO2max速度〜その約108%を目安として表示する。
+  const vvo2=velocityForOxygen(v); // m/min
+  const strideSlowSpeed=vvo2*60/1000;
+  const strideFastSpeed=strideSlowSpeed*1.08;
+  const strideSlowPace=paceFromSpeed(strideSlowSpeed);
+  const strideFastPace=paceFromSpeed(strideFastSpeed);
+  const strideRow=`<tr><td><strong>流し</strong><br><span style="font-size:11px;color:#667085">20〜30秒・全力ではない</span></td><td>${paceText(strideFastPace)}–${paceText(strideSlowPace)}/km</td><td>${strideSlowSpeed.toFixed(1)}–${strideFastSpeed.toFixed(1)}</td></tr>`;
+  $("zonesBody").innerHTML=[...standardRows,strideRow].join("");
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
