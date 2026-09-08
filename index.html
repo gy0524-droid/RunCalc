@@ -170,7 +170,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
       <thead><tr><th>種類</th><th>ペース</th><th>時速</th></tr></thead>
       <tbody id="zonesBody"></tbody>
     </table>
-    <div class="note">E・M・T・Iは生理学的強度比から算出した目安です。流しは20〜30秒、リラックスしたフォームで徐々に加速し、全力にはしない前提の参考速度帯です。気温、疲労、傾斜、トレッドミル個体差を考慮してください。</div>
+    <div class="note" id="moderateBasis"></div>
+    <div class="note">ModはVDOT相当のフルマラソンペース＋10〜20秒/km、E・M・T・Iは生理学的強度比から算出した目安です。流しは20〜30秒、リラックスしたフォームで徐々に加速し、全力にはしない前提の参考速度帯です。気温、疲労、傾斜、トレッドミル個体差を考慮してください。</div>
   </div>
 </section>
 
@@ -239,14 +240,26 @@ function paceAtFraction(vdot,f){
   const v=velocityForOxygen(vdot*f);
   return 60000/v;
 }
+function marathonPaceFromVdot(vdot){
+  let fast=1*3600, slow=12*3600;
+  for(let i=0;i<60;i++){
+    const sec=(fast+slow)/2;
+    if(vdotFromRace(42.195,sec)>vdot)fast=sec;
+    else slow=sec;
+  }
+  return ((fast+slow)/2)/42.195;
+}
 function updateZones(){
   const v=+$("zoneVdot").value||50;
+  const marathonPace=marathonPaceFromVdot(v);
   const zones=[
-    ["E（イージー）",.59,.74],["M（マラソン）",.75,.84],
-    ["T（閾値）",.88,.90],["I（インターバル）",.95,1.00]
+    {name:"E（イージー）",slow:paceAtFraction(v,.59),fast:paceAtFraction(v,.74)},
+    {name:"Mod（モデレート）",slow:marathonPace+20,fast:marathonPace+10},
+    {name:"M（マラソン）",slow:paceAtFraction(v,.75),fast:paceAtFraction(v,.84)},
+    {name:"T（閾値）",slow:paceAtFraction(v,.88),fast:paceAtFraction(v,.90)},
+    {name:"I（インターバル）",slow:paceAtFraction(v,.95),fast:paceAtFraction(v,1.00)}
   ];
-  const standardRows=zones.map(([name,lo,hi])=>{
-    const slow=paceAtFraction(v,lo), fast=paceAtFraction(v,hi);
+  const standardRows=zones.map(({name,slow,fast})=>{
     return `<tr><td><strong>${name}</strong></td><td>${paceText(fast)}–${paceText(slow)}/km</td><td>${speedFromPace(slow).toFixed(1)}–${speedFromPace(fast).toFixed(1)}</td></tr>`;
   });
   // 流しは固定ペースではなく、20〜30秒をフォーム良く走るための参考速度帯。
@@ -258,6 +271,7 @@ function updateZones(){
   const strideFastPace=paceFromSpeed(strideFastSpeed);
   const strideRow=`<tr><td><strong>流し</strong><br><span style="font-size:11px;color:#667085">20〜30秒・全力ではない</span></td><td>${paceText(strideFastPace)}–${paceText(strideSlowPace)}/km</td><td>${strideSlowSpeed.toFixed(1)}–${strideFastSpeed.toFixed(1)}</td></tr>`;
   $("zonesBody").innerHTML=[...standardRows,strideRow].join("");
+  $("moderateBasis").textContent=`基準Mペース：${paceText(marathonPace)}/km → Mod：${paceText(marathonPace+10)}–${paceText(marathonPace+20)}/km`;
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
