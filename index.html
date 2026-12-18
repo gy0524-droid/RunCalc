@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101828">
-<title>RunCalc — ペース・時速・VDOT</title>
+<title>RunCalc — ペース・時速・VDOT・糖質ドリンク</title>
 <style>
 :root{
   --bg:#f4f7fb; --card:#fff; --text:#101828; --muted:#667085;
@@ -17,7 +17,7 @@ main{max-width:760px;margin:auto;padding:18px 14px 56px}
 header{padding:14px 4px 18px}
 h1{margin:0;font-size:28px;letter-spacing:-.03em}
 .subtitle{color:var(--muted);margin-top:6px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#e9eef5;padding:5px;border-radius:14px;position:sticky;top:8px;z-index:5}
+.tabs{display:grid;grid-template-columns:1fr 1fr .8fr 1fr .9fr;gap:6px;background:#e9eef5;padding:5px;border-radius:14px;position:sticky;top:8px;z-index:5}
 .tab{border:0;background:transparent;padding:10px 5px;border-radius:10px;font-weight:700;color:#475467;font-size:13px}
 .tab.active{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(16,24,40,.08)}
 .panel{display:none}.panel.active{display:block}
@@ -49,13 +49,49 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
   .tab{font-size:12px;padding:9px 2px}
   .big{font-size:29px}
 }
+
+.drink-title{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.drink-title h2{margin:0}
+.drink-basis{margin:6px 0 16px;font-size:13px;color:#475467;line-height:1.6}
+.drink-modes{display:grid;grid-template-columns:1fr 1fr;background:#eef2f7;border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.drink-modes button{border:none;background:none;border-radius:9px;padding:11px 2px;color:#475467;font-size:14px;font-weight:700}
+.drink-modes [aria-pressed=true]{background:var(--accent);color:white}
+.drink-input{position:relative}
+.drink-input input{padding-right:52px;font-size:22px;font-weight:700}
+.drink-input span{position:absolute;right:15px;top:50%;transform:translateY(-50%);pointer-events:none}
+#drink .preset{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px}
+#drink .chip{padding:9px 0;font-size:14px}
+#drink .chip[aria-pressed=true]{background:var(--accent2);border-color:var(--accent)}
+#drink button{cursor:pointer}
+#drinkError{color:#b42318;font-size:14px;margin:12px 0 0}
+#drink .row{align-items:baseline;gap:5px;font-size:14px;padding:11px 0}
+#drink .row strong span{color:var(--text)}
+#drink strong{font-size:18px;font-variant-numeric:tabular-nums}
+#drink .unit{font-size:14px}
+.drink-summary{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;padding:14px 16px;background:var(--accent2);border-radius:14px}
+.drink-summary>div{flex:1;white-space:nowrap}
+.drink-summary label{margin:0 0 3px;color:#1849a9}
+.drink-summary b{font-size:24px;font-variant-numeric:tabular-nums}
+#drinkGuide{font-size:14px;line-height:1.65;margin:12px 0 0}
+#drink summary{cursor:pointer;font-weight:700;color:#475467}
+#drink details p{margin:6px 0 0}
+@media(max-width:400px){
+  .subtitle{font-size:clamp(12px,3.9vw,15px)}
+  .tabs{gap:2px;padding:4px}
+  .tab{font-size:clamp(10px,3vw,12px);padding:11px 0;letter-spacing:-.03em}
+  #drink .card{padding:14px}
+  #drink .row{font-size:13px}
+  #drink strong{font-size:16px}
+  .drink-summary{gap:8px 12px;padding:12px}
+  .drink-summary b{font-size:21px}
+}
 </style>
 </head>
 <body>
 <main>
 <header>
   <h1>RunCalc</h1>
-  <div class="subtitle">トレッドミル・目標タイム・VDOTをひとつに</div>
+  <div class="subtitle">ペース換算・目標タイム・VDOT・糖質ドリンク</div>
 </header>
 
 <nav class="tabs">
@@ -63,6 +99,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
   <button class="tab" data-tab="goal">目標タイム</button>
   <button class="tab" data-tab="vdot">VDOT</button>
   <button class="tab" data-tab="zones">練習ペース</button>
+  <button class="tab" data-tab="drink">ドリンク</button>
 </nav>
 
 <section id="pace" class="panel active">
@@ -173,6 +210,50 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
     </table>
     <div class="note" id="moderateBasis"></div>
     <div class="note">ModはVDOT相当のフルマラソンペース＋10〜20秒/km、E・M・T・Iは生理学的強度比から算出した目安です。流しは20〜30秒、リラックスしたフォームで徐々に加速し、全力にはしない前提の参考速度帯です。気温、疲労、傾斜、トレッドミル個体差を考慮してください。</div>
+  </div>
+</section>
+
+<section id="drink" class="panel">
+  <div class="card">
+    <div class="drink-title">
+      <h2>糖質ドリンク</h2>
+      <span class="badge">糖質濃度 18.3%</span>
+    </div>
+    <p class="drink-basis">完成量300 mLあたり糖質55 g<br>マルトデキストリン：果糖 ＝ 5：4</p>
+    <div class="drink-modes" role="group" aria-label="計算の基準">
+      <button type="button" data-basis="final" aria-pressed="true">完成量から</button>
+      <button type="button" data-basis="water" aria-pressed="false">水の量から</button>
+    </div>
+    <label id="drinkLabel" for="drinkAmount">作りたいドリンクの量</label>
+    <div class="drink-input">
+      <input id="drinkAmount" type="number" inputmode="decimal" min="1" step="any" value="350" aria-describedby="drinkUnit drinkError">
+      <span id="drinkUnit" class="unit">mL</span>
+    </div>
+    <div class="preset" role="group" aria-label="容量を選択（mL）">
+      <button class="chip" data-ml="200">200</button>
+      <button class="chip" data-ml="250">250</button>
+      <button class="chip" data-ml="300">300</button>
+      <button class="chip" data-ml="350">350</button>
+      <button class="chip" data-ml="500">500</button>
+    </div>
+    <p id="drinkError" role="alert" hidden>1 mL以上の量を入力してください。</p>
+    <div id="drinkResult" aria-live="polite" aria-atomic="true">
+      <div class="drink-summary">
+        <div><label for="drinkVolume">完成量</label><b><output id="drinkVolume"></output></b> <span class="unit">mL</span></div>
+        <div><label for="drinkCarbs">糖質合計</label><b><output id="drinkCarbs"></output></b> <span class="unit">g</span></div>
+      </div>
+      <div>
+        <div class="row"><span>水</span><strong><span id="drinkWater"></span> mL</strong></div>
+        <div class="row"><span>マルトデキストリン</span><strong><span id="drinkMalt"></span> g</strong></div>
+        <div class="row"><span>フルクトース（果糖）</span><strong><span id="drinkFruit"></span> g</strong></div>
+      </div>
+      <p id="drinkGuide"></p>
+    </div>
+    <details class="note">
+      <summary>水量と完成量の計算方法</summary>
+      <p>粉末1 gを溶かすと体積が約0.6 mL増えると仮定し、水の量を完成量の約89%として換算します。製品や水温で変わるため、濃度を正確に合わせるには「完成量から」を選び、最後に水を足して目盛りに合わせてください。</p>
+      <p>糖質合計を0.1 g単位に丸めてから、5：4にできるだけ近くなるように配分します。</p>
+    </details>
   </div>
 </section>
 
@@ -287,10 +368,60 @@ bindUpdate(["goalDist","goalH","goalM","goalS"],updateGoal);
 bindUpdate(["raceDist","raceH","raceM","raceS"],updateVdot);
 bindUpdate(["thrMin","thrSec","thrPct"],updateThr);
 bindUpdate(["zoneVdot"],updateZones);
-document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-pace]").forEach(b=>b.onclick=()=>{
   const sec=+b.dataset.pace;$("paceMin").value=Math.floor(sec/60);$("paceSec").value=sec%60;updatePace();
 });
 updatePace();updateSpeed();updateGoal();updateVdot();updateThr();updateZones();
+
+// The reference is per mL of finished drink, not per mL of water.
+function drinkRecipe(ml, fromWater){
+  const carbsPerMl=55/300;
+  const addedMlPerGram=0.60;
+  const waterFraction=1-carbsPerMl*addedMlPerGram;
+  const volume=fromWater ? ml/waterFraction : ml;
+  // Divide the rounded total in tenths of a gram so the two readings always add up.
+  const totalTenths=Math.round(volume*55*10/300);
+  const maltTenths=Math.round(totalTenths*5/9);
+  return {volume,water:fromWater ? ml : volume*waterFraction,
+    carbs:totalTenths/10,malt:maltTenths/10,fruit:(totalTenths-maltTenths)/10};
+}
+function updateDrink(){
+  const input=$("drinkAmount");
+  const ml=input.valueAsNumber;
+  const fromWater=document.querySelector('#drink [data-basis="water"]').getAttribute("aria-pressed")==="true";
+  $("drinkLabel").textContent=fromWater ? "用意した水の量" : "作りたいドリンクの量";
+  document.querySelectorAll("#drink [data-ml]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.ml===ml));
+  const valid=Number.isFinite(ml) && ml>=1 && ml<=Number.MAX_SAFE_INTEGER;
+  input.setAttribute("aria-invalid",!valid);
+  $("drinkError").hidden=valid;
+  $("drinkResult").hidden=!valid;
+  if(!valid)return;
+  const r=drinkRecipe(ml,fromWater);
+  const exact=String(ml);
+  $("drinkVolume").textContent=fromWater ? "約"+Math.round(r.volume) : exact;
+  $("drinkWater").textContent=fromWater ? exact : "約"+Math.round(r.water);
+  $("drinkCarbs").textContent=r.carbs.toFixed(1);
+  $("drinkMalt").textContent=r.malt.toFixed(1);
+  $("drinkFruit").textContent=r.fruit.toFixed(1);
+  $("drinkGuide").textContent=fromWater
+    ? "水"+exact+" mLに2種類の粉末を少しずつ加えて溶かします。完成量と糖質濃度は目安です。"
+    : "少なめの水で2種類の粉末を溶かし、最後に水を足して全体を"+exact+" mLに合わせます。";
+}
+document.querySelectorAll("#drink [data-basis]").forEach(button=>button.onclick=()=>{
+  document.querySelectorAll("#drink [data-basis]").forEach(b=>b.setAttribute("aria-pressed",b===button));
+  updateDrink();
+});
+document.querySelectorAll("#drink [data-ml]").forEach(b=>b.onclick=()=>{
+  $("drinkAmount").value=b.dataset.ml;
+  updateDrink();
+});
+bindUpdate(["drinkAmount"],updateDrink);
+updateDrink();
+function openRecipe(){
+  if(location.hash==="#recipe")document.querySelector('[data-tab="drink"]').click();
+}
+window.addEventListener("hashchange",openRecipe);
+openRecipe();
 </script>
 </body>
 </html>
